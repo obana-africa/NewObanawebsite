@@ -17,6 +17,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { emailSchema } from "@/schemas";
 import { EmailFormData } from "@/types";
 import useNewsletter from "@/hooks/use-newsletter";
+import { FooterDecor } from "@/components/festive/festive";
 
 const MARKETPLACE_URL = (process.env.NEXT_PUBLIC_MARKETPLACE_URL || "https://marketplace.obana.africa").replace(/\/+$/, "");
 
@@ -128,7 +129,9 @@ const Footer = () => {
   );
 
   return (
-    <footer className="bg-primary text-white relative overflow-hidden" style={{ fontFamily: "'Bricolage Grotesque', sans-serif" }}>
+    <footer className="festive-footer bg-primary text-white relative overflow-hidden" style={{ fontFamily: "'Bricolage Grotesque', sans-serif" }}>
+
+      <FooterDecor />
 
       {/* Decorative blur */}
       <div
