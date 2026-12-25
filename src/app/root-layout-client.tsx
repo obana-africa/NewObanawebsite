@@ -8,6 +8,7 @@ import Header from "@/components/external/components/header";
 import Footer from "@/components/external/components/footer";
 import CookieConsent from "@/components/external/components/cookie-consent";
 import { ModalProvider } from "@/contexts/modal-context";
+import { EdgeGarland, FestivePage, GreetingModal } from "@/components/festive/festive";
 import { Toaster } from "sonner";
 import Aos from "aos";
 import { useEffect } from "react";
@@ -53,8 +54,11 @@ export default function RootLayout({
 	return (
 		<QueryClientProvider client={queryClient}>
 			<ModalProvider>
+				<FestivePage />
+				<GreetingModal />
 				{!hideGlobalHeader && <Header />}
-				<main>{children}</main>
+				<main className={hideGlobalHeader ? undefined : "festive-offset"}>{children}</main>
+				<EdgeGarland />
 				<Footer />
 				<Toaster richColors duration={5000} />
 				{/* Last in the tree and fixed to the bottom, so it sits

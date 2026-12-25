@@ -4,6 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { Menu, X, ChevronDown, ChevronUp, ArrowRight } from "lucide-react";
 import Button from "@/components/ui/button";
+import { LogoHat, SlimGarlands } from "@/components/festive/festive";
 import logoImage from "@/app/assets/images/logos/obana-logo-wordmark.png";
 import { useModal } from "@/contexts/modal-context";
 import { usePathname } from "next/navigation";
@@ -115,20 +116,22 @@ const Header: React.FC = () => {
 	return (
 		<>
 			<header
-				className={`fixed top-0 left-0 w-full z-50 transition-all duration-300 ${
+				className={`festive-site-head fixed top-0 left-0 w-full z-50 transition-all duration-300 ${
 					isScrolled ? "bg-white shadow-md" : "bg-white"
 				}`}
 			>
+				<SlimGarlands />
 				<div className="container mx-auto px-6 md:px-10 py- md:py-">
 					<div className="flex items-center justify-between py-2">
 						<div className="shrink-0">
-							<Link href="/" className="flex items-center" aria-label="Obana home">
+							<Link href="/" className="relative z-[3] flex items-center" aria-label="Obana home">
 								<Image
 									src={logoImage}
 									alt="Obana Logo"
 									priority
 									className="h-8 w-auto md:h-9"
 								/>
+								<LogoHat />
 							</Link>
 						</div>
 
@@ -152,7 +155,7 @@ const Header: React.FC = () => {
 								</button>
 
 								<div
-									className={`fixed top-[72px] left-0 right-0 bg-white shadow-xl border-t border-secondary-light transform transition-all duration-300 origin-top ${
+									className={`festive-mega fixed top-[72px] left-0 right-0 bg-white shadow-xl border-t border-secondary-light transform transition-all duration-300 origin-top ${
 										activeDropdown === "solutions"
 											? "opacity-100 scale-y-100 visible"
 											: "opacity-0 scale-y-95 invisible"
