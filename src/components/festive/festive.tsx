@@ -26,6 +26,9 @@ const watchClock = (check: () => void) => {
 /** The same answer, kept current, so a page left open drops the decorations when they end. */
 export const useFestive = () => useSyncExternalStore(watchClock, () => isFestive(), () => false);
 
+/** On 1 January the Christmas pieces give way to New Year ones. */
+export const useNewYear = () => useSyncExternalStore(watchClock, () => isFestive() && new Date().getMonth() === 0, () => false);
+
 /** Turns the look on for the page around it. */
 export function FestivePage() {
 	const on = useFestive();
@@ -44,7 +47,14 @@ type Light = [x: number, y: number, glow: number];
 const LEFT_LIGHTS: Light[] = [[20, 35, 34], [76, 16, 40], [96, 45, 18], [163, 9, 38], [203, 39, 28], [301, 25, 30], [399, 12, 28], [457, 11, 28]];
 const CENTRE_LIGHTS: Light[] = [[93, 16, 30], [161, 20, 28], [202, 10, 24], [221, 41, 24], [288, 45, 34], [362, 43, 24], [395, 22, 32], [454, 11, 26], [324, 11, 28]];
 
+function SantaHat({ className }: { className: string }) {
+	const on = useFestive();
+	const newYear = useNewYear();
+	return on && !newYear ? <img src="/festive/santa-hat.webp" alt="" aria-hidden="true" className={className} /> : null;
+}
+
 const HERO_LIGHTS: Light[] = [[216, 33, 74], [196, 66, 26], [238, 74, 28], [189, 88, 26], [255, 98, 28], [176, 116, 30], [200, 113, 20], [206, 121, 20], [225, 129, 22], [266, 133, 34]];
+const NEW_YEAR_LIGHTS: Light[] = [[226, 50, 92], [258, 102, 52], [214, 118, 40], [205, 26, 20], [252, 30, 20], [262, 62, 20], [198, 70, 20]];
 
 function Lights({ at, width, height }: { at: Light[]; width: number; height: number }) {
 	return (
@@ -143,7 +153,8 @@ const TREE_LIGHTS: Light[] = [[308, 61, 150], [364, 224, 90], [178, 294, 80], [1
 /** The little tree that stands at the foot of the sidebar. */
 export function SidebarTree() {
 	const on = useFestive();
-	if (!on) return null;
+	const newYear = useNewYear();
+	if (!on || newYear) return null;
 	return (
 		<div className="festive-tree" aria-hidden="true">
 			<img src="/festive/sidebar-tree.webp" alt="" />
@@ -199,24 +210,24 @@ export function FooterDecor() {
 
 /** The Santa hat, for the corner of the logo beside it. */
 export function LogoHat() {
-	const on = useFestive();
-	return on ? <img src="/festive/santa-hat.webp" alt="" aria-hidden="true" className="festive-logo-hat" /> : null;
+	return <SantaHat className="festive-logo-hat" />;
 }
 
 function HeroArt() {
+	const newYear = useNewYear();
 	return (
-		<div className="festive-hero-art">
-			<img src="/festive/merry-christmas.webp" alt="Merry Christmas" />
+		<div className={`festive-hero-art ${newYear ? "festive-new-year" : ""}`}>
+			<img src={newYear ? "/festive/happy-new-year.webp" : "/festive/merry-christmas.webp"} alt={newYear ? "Happy New Year" : "Merry Christmas"} />
 			<span className="festive-shine" aria-hidden="true" />
-			<Lights at={HERO_LIGHTS} width={282} height={166} />
+			<Lights at={newYear ? NEW_YEAR_LIGHTS : HERO_LIGHTS} width={282} height={166} />
 		</div>
 	);
 }
 
-const GREETED = "obana.christmas-greeted";
+const greetedKey = () => (new Date().getMonth() === 0 ? "obana.new-year-greeted" : "obana.christmas-greeted");
 const alreadyGreeted = () => {
 	try {
-		return sessionStorage.getItem(GREETED) === "yes";
+		return sessionStorage.getItem(greetedKey()) === "yes";
 	} catch {
 		return false;
 	}
@@ -224,6 +235,7 @@ const alreadyGreeted = () => {
 
 /** The season's greeting: opens once per visit, shortly after the site does. */
 export function GreetingModal() {
+	const newYear = useNewYear();
 	const on = useFestive();
 	const ref = useRef<HTMLDialogElement>(null);
 
@@ -234,26 +246,30 @@ export function GreetingModal() {
 			if (!dialog || dialog.open) return;
 			dialog.showModal();
 			try {
-				sessionStorage.setItem(GREETED, "yes");
+				sessionStorage.setItem(greetedKey(), "yes");
 			} catch {}
 		}, 900);
 		return () => clearTimeout(timer);
-	}, [on]);
+	}, [on, newYear]);
 
 	if (!on) return null;
 	const close = () => ref.current?.close();
 	return (
 		<dialog ref={ref} className="festive-modal" aria-labelledby="festive-modal-title" onClick={(e) => e.target === e.currentTarget && close()}>
 			<div className="festive-modal-card">
-				<img src="/festive/santa-hat.webp" alt="" aria-hidden="true" className="festive-hat" />
+				<SantaHat className="festive-hat" />
 				<button type="button" className="festive-modal-x" aria-label="Close greeting" onClick={close}>
 					<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
 						<path d="M6 6l12 12M18 6L6 18" />
 					</svg>
 				</button>
 				<HeroArt />
-				<h2 id="festive-modal-title">Happy holidays from Obana</h2>
-				<p>Thank you for being part of our year. We wish you a merry Christmas and a happy New Year.</p>
+				<h2 id="festive-modal-title">{newYear ? "Happy New Year from Obana" : "Happy holidays from Obana"}</h2>
+				<p>
+					{newYear
+						? "Thank you for being part of our story. We wish you a year of growth, good health and great sales."
+						: "Thank you for being part of our year. We wish you a merry Christmas and a happy New Year."}
+				</p>
 				<button type="button" className="festive-modal-ok" onClick={close}>
 					Continue to site
 				</button>
