@@ -517,3 +517,7 @@ html[data-festive] .festive-offset {
 		padding-top: 52px;
 	}
 }
+.festive-new-year .festive-shine {
+	-webkit-mask-image: url("/festive/happy-new-year.webp");
+	mask-image: url("/festive/happy-new-year.webp");
+}
